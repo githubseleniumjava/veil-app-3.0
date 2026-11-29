@@ -1,0 +1,2067 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090812">
+<title>VEIL — Be Yourself. Without Being Known.</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --bg:#090812;
+  --panel:#171522;
+  --panel-alt:#13111c;
+  --line:#302b40;
+  --muted:#a29caf;
+  --purple:#a56aff;
+  --purple-deep:#7134db;
+  --text:#f8f5ff;
+  --danger:#ff6b9d;
+  --success:#5ce1a6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Arial,sans-serif;overscroll-behavior-y:none}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit;transition:opacity .15s,transform .1s}
+button:active{transform:scale(0.97)}
+.app{max-width:560px;margin:auto;min-height:100dvh;padding-bottom:84px;background:radial-gradient(ellipse at 50% -20%,#24133e 0,transparent 48%),var(--bg);position:relative}
+header{height:62px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b0913ed;backdrop-filter:blur(14px);z-index:10}
+.brand{font-weight:900;letter-spacing:4px;font-size:20px}
+.vmark{display:inline-grid;place-items:center;background:linear-gradient(135deg,#7134db,#c18aff);width:30px;height:30px;border-radius:10px;margin-right:9px;font-weight:900}
+main{padding:16px}
+.tabs{display:flex;gap:20px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;padding:6px 2px;color:var(--muted);white-space:nowrap;font-weight:600;font-size:14px}
+.tabs .on{color:#c59bff;border-bottom:2px solid var(--purple)}
+.panel,.post{background:linear-gradient(145deg,#191624,#13111c);border:1px solid var(--line);border-radius:18px;margin-bottom:13px;overflow:hidden}
+.pad{padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#39275b,#7b5a9b);display:grid;place-items:center;flex:none;font-size:16px}
+.pill{border:1px solid #4a405e;border-radius:22px;background:#201a2d;padding:7px 13px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.pill.on{background:#39245c;border-color:var(--purple);color:#fff}
+.primary{background:linear-gradient(100deg,#7435e6,#a65cff);border:0;border-radius:13px;padding:13px 16px;font-weight:700;width:100%;color:#fff;font-size:15px}
+.primary:disabled{opacity:0.55;cursor:not-allowed}
+.field{width:100%;background:#1e1a2b;border:1px solid #3c344d;border-radius:12px;padding:12px;color:white;outline:none;margin:6px 0 12px}
+.field:focus{border-color:var(--purple)}
+.posttext{padding:0 14px 13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.media{min-height:170px;display:grid;place-items:center;font-size:52px;background:#100e18;position:relative;overflow:hidden}
+.media img{width:100%;max-height:360px;object-fit:cover;display:block}
+.actions{display:flex;justify-content:space-between;padding:10px 14px;color:#c7c0d4;font-size:13px;border-top:1px solid #231f30;border-bottom:1px solid #231f30;background:#14121d}
+.actions button{background:none;border:0;padding:4px 6px;display:flex;align-items:center;gap:5px}
+.actions button.liked{color:#ff6b9d;font-weight:700}
+.actions button.pinned{color:#c59bff;font-weight:700}
+.bottom{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;background:#11101bf5;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:12}
+.bottom button{background:none;border:0;color:#aaa3b8;font-size:10px;display:grid;gap:3px;justify-items:center;flex:1}
+.bottom b{font-size:20px;font-weight:500}
+.bottom .on{color:#c39aff}
+.screen{display:none}.screen.on{display:block}
+.tag{color:#d4b7ff;background:#2a203a;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:700}
+.tag.space{background:#1b3b36;color:#6ef7c8;border:1px solid #2c6359}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#1a1725;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#312047;border:1px solid #9664d6;padding:11px 18px;border-radius:14px;z-index:120;max-width:90%;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,0.5);text-align:center}
+.clickable-author{cursor:pointer;text-decoration:underline;text-decoration-color:#68558a;text-underline-offset:3px}
+.lock-overlay{position:fixed;inset:0;background:#090812fa;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.comment-item{background:#151320;border:1px solid #2a2538;border-radius:14px;padding:12px;margin-bottom:9px}
+.otm-box{background:linear-gradient(145deg,#221833,#161224);border:1px solid #593b87;border-radius:16px;padding:14px;margin-top:14px}
+
+/* Stories Strip & Viewer */
+.stories-strip{display:flex;gap:10px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px;scrollbar-width:none}
+.stories-strip::-webkit-scrollbar{display:none}
+.story-card{min-width:76px;max-width:76px;text-align:center;cursor:pointer;flex:none}
+.story-ring{width:54px;height:54px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#7435e6,#ff6b9d);margin:0 auto 5px;display:grid;place-items:center}
+.story-ring.add{background:var(--line)}
+.story-inner{width:100%;height:100%;border-radius:50%;background:#181524;display:grid;place-items:center;overflow:hidden;font-size:18px}
+.story-inner img{width:100%;height:100%;object-fit:cover}
+.story-modal{position:fixed;inset:0;background:#07060e;z-index:90;display:flex;flex-direction:column;justify-content:space-between;max-width:560px;margin:auto}
+.story-progress{display:flex;gap:4px;padding:12px 14px 6px}
+.story-bar{height:3px;flex:1;background:#322c44;border-radius:3px;overflow:hidden}
+.story-bar > i{display:block;height:100%;background:#c59bff;width:0%}
+.story-bar.done > i{width:100%}
+.story-bar.active > i{width:100%;transition:width 5s linear}
+
+/* Fullscreen Vertical Swipe Reels */
+.reels-viewport{height:calc(100dvh - 148px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:18px;scrollbar-width:none;border:1px solid var(--line)}
+.reels-viewport::-webkit-scrollbar{display:none}
+.reel-slide{height:calc(100dvh - 148px);scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18px;background-size:cover;background-position:center;overflow:hidden}
+.reel-slide::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,8,18,0.62) 0%,rgba(9,8,18,0.18) 45%,rgba(9,8,18,0.88) 100%);z-index:0}
+.reel-slide > *{position:relative;z-index:1}
+
+/* Comments Bottom Sheet */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(5,4,10,0.68);backdrop-filter:blur(4px);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+.bottom-sheet{width:100%;max-width:560px;height:66dvh;max-height:100dvh;background:#13111d;border-top:1px solid #3f3756;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transition:height .25s ease,border-radius .25s ease;box-shadow:0 -12px 36px rgba(0,0,0,0.65)}
+.bottom-sheet.expanded{height:100dvh;border-radius:0}
+.sheet-handle-area{padding:10px 16px 8px;border-bottom:1px solid var(--line);cursor:pointer;flex:none}
+.sheet-pill{width:40px;height:4px;border-radius:4px;background:#4e4568;margin:0 auto 8px}
+.sheet-body{flex:1;overflow-y:auto;padding:14px}
+.sheet-footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0f0d17;flex:none}
+
+/* Upload Progress Bar */
+.progress-wrap{background:#1d192b;border-radius:10px;height:8px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7435e6,#c18aff);width:0%;transition:width .2s}
+
+/* Extra Space Messaging */
+.chat-bubble{max-width:80%;padding:10px 13px;border-radius:15px;margin-bottom:8px;font-size:14px;line-height:1.4}
+.chat-mine{background:#382259;border:1px solid #6b43a8;margin-left:auto;border-bottom-right-radius:4px}
+.chat-theirs{background:#1b1829;border:1px solid var(--line);margin-right:auto;border-bottom-left-radius:4px}
+.chat-bubble img{max-width:100%;border-radius:10px;margin-top:6px;display:block}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND PRIVACY LOCK OVERLAY -->
+<div id="privacyLock" class="lock-overlay hidden">
+  <div style="font-size:48px;color:var(--purple);margin-bottom:10px">◈</div>
+  <h2 style="margin:0 0 8px">VEIL Locked</h2>
+  <p class="muted" style="max-width:280px;margin-bottom:22px">Session locked when app went to background to protect your disguised space.</p>
+  <button class="primary" style="max-width:240px" onclick="unlockSession()">Tap to Resume Session</button>
+</div>
+
+<div class="app">
+  <header>
+    <div class="row">
+      <span class="vmark">V</span>
+      <span class="brand">VEIL</span>
+    </div>
+    <div class="row">
+      <button id="headerExtraMsgBtn" class="pill hidden" style="padding:5px 10px;border-color:#2c6359;color:#6ef7c8" onclick="go('extraMessages')" title="Extra Space Messages">✉</button>
+      <button class="pill" style="padding:5px 10px" onclick="openNotifications()" title="Generic Notifications">🔔</button>
+    </div>
+  </header>
+
+  <!-- AUTHENTICATION SCREEN -->
+  <main id="authScreen" class="screen on">
+    <div style="text-align:center;padding:24px 0 12px">
+      <div style="font-size:44px;color:var(--purple)">◈</div>
+      <h2 style="margin:8px 0 4px">Enter VEIL</h2>
+      <p class="muted">Be Yourself. Without Being Known.</p>
+    </div>
+    <div class="panel pad">
+      <label class="muted">Email</label>
+      <input id="authEmail" class="field" type="email" placeholder="tester1@veil.app">
+      <label class="muted">Password</label>
+      <input id="authPass" class="field" type="password" placeholder="Min 6 characters">
+      <button class="primary" onclick="signInUser()">Sign In</button>
+      <button class="pill" style="width:100%;justify-content:center;margin-top:10px;padding:11px" onclick="signUpUser()">Create New Account</button>
+      <p id="authStatus" class="muted" style="text-align:center;margin-top:12px">Connected to VEIL</p>
+    </div>
+  </main>
+
+  <!-- MAIN APP CONTENT -->
+  <main id="mainApp" class="hidden">
+
+    <!-- 1. HOME SCREEN -->
+    <section id="home" class="screen on">
+      <div class="tabs">
+        <button id="tabForYou" class="on" onclick="setHomeTab('foryou')">For You</button>
+        <button id="tabFollowing" onclick="setHomeTab('following')">Following</button>
+        <button onclick="go('explore')">Explore</button>
+      </div>
+
+      <!-- LIVE STORIES / MOMENTS STRIP -->
+      <div id="storiesStrip" class="stories-strip">
+        <div class="story-card" onclick="openCreateStory()">
+          <div class="story-ring add"><div class="story-inner">＋</div></div>
+          <small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Add Story</small>
+        </div>
+      </div>
+
+      <div class="panel pad row" onclick="go('create')" style="cursor:pointer">
+        <span class="avatar">＋</span>
+        <span class="muted">Share what's on your mind…</span>
+        <span style="margin-left:auto;color:var(--purple);font-weight:700;font-size:13px">Create</span>
+      </div>
+
+      <div id="feed">
+        <div class="panel pad muted" style="text-align:center">Loading live feed...</div>
+      </div>
+    </section>
+
+    <!-- 2. IMAGE-BASED VERTICAL SWIPE REELS SCREEN -->
+    <section id="reels" class="screen">
+      <div class="row between" style="margin-bottom:10px">
+        <h2 style="margin:0">Reels</h2>
+        <span class="tag">Sample Image Stream · Swipe ↕</span>
+      </div>
+      <div id="reelsViewport" class="reels-viewport"></div>
+    </section>
+
+    <!-- 3. SIMPLIFIED CREATE POST SCREEN -->
+    <section id="create" class="screen">
+      <h2 style="margin-top:0;margin-bottom:10px">Create Post</h2>
+      <textarea id="body" class="field" rows="4" placeholder="Express freely..."></textarea>
+
+      <!-- Photo Selection + Public/Private Selection Side-by-Side -->
+      <div class="row between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <label class="pill" style="cursor:pointer">
+          ▧ Photo
+          <input type="file" id="postImgInput" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handlePostImageSelect(event)">
+        </label>
+        <div class="row" style="gap:6px">
+          <button id="pub" class="pill on" onclick="setMode('public')">🌐 Public</button>
+          <button id="priv" class="pill" onclick="setMode('private')">🔒 Private</button>
+        </div>
+      </div>
+
+      <!-- Selected Photo Preview & Upload Status -->
+      <div id="postImgPreviewBox" class="hidden" style="margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative;background:#100e18">
+        <img id="postImgPreview" style="width:100%;max-height:220px;object-fit:cover;display:block">
+        <button type="button" class="pill" style="position:absolute;top:8px;right:8px;background:#090812dd" onclick="clearPostImage()">✕ Remove</button>
+        <div id="postImgMeta" class="muted" style="padding:6px 10px"></div>
+      </div>
+
+      <div id="uploadProgressBox" class="hidden" style="margin-bottom:12px">
+        <div class="row between"><span class="muted" id="uploadStatusText">Uploading photo...</span><span class="muted" id="uploadPctText">0%</span></div>
+        <div class="progress-wrap"><div id="uploadProgressFill" class="progress-fill"></div></div>
+      </div>
+
+      <!-- Alias & Expiry Side-by-Side -->
+      <div class="grid" style="margin-bottom:6px">
+        <div id="aliasBox">
+          <label class="muted">Alias (Optional)</label>
+          <input id="alias" class="field" style="margin-bottom:0" placeholder="Anonymous">
+        </div>
+        <div id="expiryBox">
+          <label class="muted">Expiry</label>
+          <select id="expiry" class="field" style="margin-bottom:0">
+            <option value="5">5 Minutes</option>
+            <option value="60">1 Hour</option>
+            <option value="1440" selected>24 Hours</option>
+            <option value="4320">3 Days</option>
+            <option value="10080">7 Days</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="publishBtn" class="primary" style="margin-top:12px" onclick="publish()">Publish</button>
+    </section>
+
+    <!-- 4. CREATE STORY SCREEN -->
+    <section id="createStory" class="screen">
+      <div class="row between" style="margin-bottom:12px">
+        <button class="pill" onclick="go('home')">← Back</button>
+        <h3 style="margin:0">New Story / Moment</h3>
+        <span style="width:60px"></span>
+      </div>
+      <div class="panel pad">
+        <label class="pill" style="cursor:pointer;margin-bottom:10px">
+          ▧ Select Story Photo (JPG, PNG, WEBP · Max 5MB)
+          <input type="file" id="storyImgInput" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleStoryImageSelect(event)">
+        </label>
+        <div id="storyImgPreviewBox" class="hidden" style="margin:10px 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);position:relative">
+          <img id="storyImgPreview" style="width:100%;max-height:260px;object-fit:cover;display:block">
+          <button type="button" class="pill" style="position:absolute;top:8px;right:8px;background:#090812dd" onclick="clearStoryImage()">✕ Remove</button>
+        </div>
+        <input id="storyCaption" class="field" placeholder="Add a moment caption (optional)...">
+        <div class="grid">
+          <div>
+            <label class="muted">Alias</label>
+            <input id="storyAlias" class="field" placeholder="Anonymous">
+          </div>
+          <div>
+            <label class="muted">Story Expiry</label>
+            <select id="storyExpiry" class="field">
+              <option value="5">5 Minutes (Test)</option>
+              <option value="60">1 Hour</option>
+              <option value="1440" selected>24 Hours</option>
+            </select>
+          </div>
+        </div>
+        <div id="storyProgressBox" class="hidden" style="margin-bottom:10px">
+          <div class="progress-wrap"><div id="storyProgressFill" class="progress-fill"></div></div>
+        </div>
+        <button id="publishStoryBtn" class="primary" onclick="publishStory()">Share Story</button>
+      </div>
+    </section>
+
+    <!-- 5. EXPLORE & SEARCH SCREEN -->
+    <section id="explore" class="screen">
+      <h2 style="margin-top:0">Explore & Search</h2>
+      <input id="searchInput" class="field" placeholder="Search posts, aliases, or #tags..." oninput="renderExplore()">
+      
+      <div class="row" style="flex-wrap:wrap;margin-bottom:14px">
+        <button class="pill" onclick="quickSearch('#Tech')">#Tech</button>
+        <button class="pill" onclick="quickSearch('#Life')">#Life</button>
+        <button class="pill" onclick="quickSearch('#Thoughts')">#Thoughts</button>
+        <button class="pill" onclick="quickSearch('#Music')">#Music</button>
+        <button class="pill" onclick="quickSearch('')">All</button>
+      </div>
+
+      <div id="exploreResults"></div>
+    </section>
+
+    <!-- 6. PUBLIC AUTHOR VIEW SCREEN -->
+    <section id="authorView" class="screen">
+      <button class="pill" onclick="go('home')">← Back to Feed</button>
+      <div class="panel pad" style="margin-top:12px">
+        <div class="row between">
+          <div class="row">
+            <span class="avatar">◉</span>
+            <div>
+              <b id="authorProfileName" style="font-size:17px">Alias</b>
+              <div class="muted">Public VEIL Identity</div>
+            </div>
+          </div>
+          <button id="authorProfileFollowBtn" class="pill">＋ Follow</button>
+        </div>
+      </div>
+      <h4>Public Posts</h4>
+      <div id="authorPostsList"></div>
+    </section>
+
+    <!-- 7. SETTINGS / ACCOUNT SCREEN (NO EMAIL, NO ACTIVE SPACE LABELS) -->
+    <section id="more" class="screen">
+      <h2 style="margin-top:0">Settings</h2>
+      <div class="panel pad">
+        <div class="row between">
+          <div class="row">
+            <span class="avatar">◈</span>
+            <div>
+              <b>VEIL Identity</b>
+              <div class="muted">Disguised session active</div>
+            </div>
+          </div>
+          <button class="pill" style="border-color:#6b2d47;color:#ff8fb8" onclick="logoutUser()">Logout</button>
+        </div>
+        <div class="grid" style="margin-top:14px">
+          <div class="tile"><b id="statFollowers">0</b><div class="muted">Followers</div></div>
+          <div class="tile"><b id="statFollowing">0</b><div class="muted">Following</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <button class="tile" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0" onclick="openHistoryScreen()">◷ Public Post History <span class="muted" style="float:right">→</span></button>
+        <button class="tile" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0" onclick="openPinnedScreen()">♧ Pinned Posts <span class="muted" style="float:right">→</span></button>
+        <button class="tile" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0" onclick="go('space')">◈ Extra Space <span class="muted" style="float:right">→</span></button>
+        <button id="extraSpaceMsgMenuBtn" class="tile hidden" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;color:#6ef7c8" onclick="go('extraMessages')">✉ Extra Space Messages <span class="muted" style="float:right">→</span></button>
+        <button class="tile" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0" onclick="openDeletedMediaScreen()">🗑 Deleted Media Queue <span class="muted" style="float:right">Cloudinary →</span></button>
+        <button id="exitExtraSpaceBtn" class="tile hidden" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;color:#ff8fb8" onclick="switchToPrimarySpace()">↩ Exit Extra Space</button>
+        <button class="tile" style="width:100%;border:0;border-radius:0" onclick="toast('Privacy guard active: background lock & disguised identities enabled')">⚙ Privacy & Safety</button>
+      </div>
+    </section>
+
+    <!-- 8. DEDICATED PUBLIC POST HISTORY SCREEN -->
+    <section id="historyScreen" class="screen">
+      <div class="row between" style="margin-bottom:12px">
+        <button class="pill" onclick="go('more')">← Settings</button>
+        <h3 style="margin:0">Public Post History</h3>
+        <span style="width:60px"></span>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- 9. DEDICATED PINNED POSTS SCREEN -->
+    <section id="pinnedScreen" class="screen">
+      <div class="row between" style="margin-bottom:12px">
+        <button class="pill" onclick="go('more')">← Settings</button>
+        <h3 style="margin:0">Pinned Posts</h3>
+        <span style="width:60px"></span>
+      </div>
+      <div id="pinnedList"></div>
+    </section>
+
+    <!-- 10. EXTRA SPACE UNIVERSAL ENTRANCE (SILENT WRONG PIN) -->
+    <section id="space" class="screen">
+      <button class="pill" onclick="go('more')">← Back</button>
+      <div style="text-align:center;padding:24px 0 14px">
+        <div style="font-size:48px;color:var(--purple)">◈</div>
+        <h2 style="margin:8px 0 4px">Extra Space</h2>
+        <p class="muted">Enter access PIN.</p>
+      </div>
+
+      <div class="panel pad">
+        <input id="spacePinInput" class="field" type="password" inputmode="numeric" placeholder="Enter PIN">
+        <button class="primary" onclick="unlockSecondarySpace()">Continue</button>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+
+        <button class="pill" style="width:100%;justify-content:center;padding:11px" onclick="document.getElementById('createSpaceForm').classList.toggle('hidden')">＋ Configure New Space</button>
+        <div id="createSpaceForm" class="hidden" style="margin-top:12px">
+          <input id="newSpaceAlias" class="field" placeholder="Space Alias (optional)">
+          <input id="newSpacePin" class="field" type="password" inputmode="numeric" placeholder="Set PIN (min 4 digits)">
+          <button class="primary" onclick="createSecondarySpace()">Save & Enter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. EXTRA SPACE EXCLUSIVE MESSAGING SCREEN -->
+    <section id="extraMessages" class="screen">
+      <div class="row between" style="margin-bottom:12px">
+        <button class="pill" onclick="go('home')">← Feed</button>
+        <h3 style="margin:0">Space Messages</h3>
+        <button class="pill" onclick="openNewThreadModal()">＋ New</button>
+      </div>
+
+      <div id="threadsListView">
+        <div id="threadsContainer"></div>
+      </div>
+
+      <div id="activeChatView" class="hidden">
+        <div class="panel pad">
+          <div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px">
+            <button class="pill" style="padding:4px 10px" onclick="closeChatThread()">← Threads</button>
+            <b id="chatPartnerTitle">Conversation</b>
+            <button class="pill" style="padding:4px 10px;color:#ff8fb8" onclick="deleteActiveThread()">Delete</button>
+          </div>
+          <div id="chatMessagesBox" style="max-height:48dvh;overflow-y:auto;padding:4px 0"></div>
+          <div id="chatImgPreviewWrap" class="hidden" style="margin:8px 0;position:relative">
+            <img id="chatImgPreview" style="max-height:110px;border-radius:10px;border:1px solid var(--line)">
+            <button type="button" class="pill" style="padding:2px 8px;margin-left:6px" onclick="clearChatImage()">✕</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <label class="pill" style="padding:9px 11px;cursor:pointer">
+              ▧
+              <input type="file" id="chatImgInput" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleChatImageSelect(event)">
+            </label>
+            <input id="chatMessageInput" class="field" style="margin:0" placeholder="Message in Extra Space...">
+            <button class="primary" style="width:auto;padding:11px 16px" onclick="sendExtraSpaceMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. CLOUDINARY DELETED-ITEMS TRACKER SCREEN -->
+    <section id="deletedMediaScreen" class="screen">
+      <div class="row between" style="margin-bottom:12px">
+        <button class="pill" onclick="go('more')">← Settings</button>
+        <h3 style="margin:0">Deleted Media Queue</h3>
+        <span style="width:60px"></span>
+      </div>
+      <div class="panel pad">
+        <p class="muted" style="margin-top:0">
+          When posts, stories, or messages expire or are deleted, their Firestore records and feeds are cleared immediately. Because Cloudinary permanent deletion requires your server-side API Secret (never stored in this app), deleted asset IDs are logged below so you can locate and permanently delete them in Cloudinary Media Library.
+        </p>
+        <div id="deletedMediaList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- COMMENTS EXPANDABLE BOTTOM SHEET (OVER FEED) -->
+  <div id="commentsSheetBackdrop" class="sheet-backdrop hidden" onclick="closeCommentsSheetOnBackdrop(event)">
+    <div id="commentsBottomSheet" class="bottom-sheet">
+      <div class="sheet-handle-area" onclick="toggleCommentsSheetExpand()">
+        <div class="sheet-pill"></div>
+        <div class="row between">
+          <b style="font-size:15px">Comments</b>
+          <div class="row" style="gap:6px">
+            <button type="button" class="pill" style="padding:3px 9px;font-size:11px" id="sheetExpandBtn" onclick="event.stopPropagation();toggleCommentsSheetExpand()">⤢ Expand</button>
+            <button type="button" class="pill" style="padding:3px 9px;font-size:11px" onclick="event.stopPropagation();closeCommentsSheet()">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-body">
+        <div id="commentPostHeader" class="panel pad" style="margin-bottom:10px"></div>
+        <div id="commentsList"></div>
+
+        <!-- OTM Section for Private Posts -->
+        <div id="otmSection" class="otm-box hidden">
+          <div class="row between">
+            <b style="color:#d4b7ff">◈ OTM · One Time Message</b>
+            <span class="tag">Private Post</span>
+          </div>
+          <p class="muted" style="margin:6px 0 10px">Request the author's public or extra-space identity. Visible only to you and the post owner.</p>
+          <div id="otmActions"></div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <div class="row">
+          <input id="commentInput" class="field" style="margin:0" placeholder="Add a disguised comment...">
+          <button class="primary" style="width:auto;padding:11px 16px" onclick="submitComment()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN STORY VIEWER MODAL -->
+  <div id="storyViewerModal" class="story-modal hidden">
+    <div>
+      <div id="storyProgressBars" class="story-progress"></div>
+      <div class="row between" style="padding:8px 16px">
+        <div class="row">
+          <span class="avatar" style="width:32px;height:32px;font-size:13px">◉</span>
+          <div>
+            <b id="storyViewerAuthor" style="font-size:14px">Author</b>
+            <div class="muted" id="storyViewerTime">Just now</div>
+          </div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button id="deleteStoryBtn" class="pill hidden" style="padding:4px 10px;color:#ff8fb8" onclick="deleteCurrentStory()">Delete</button>
+          <button class="pill" style="padding:4px 10px" onclick="closeStoryViewer()">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:grid;place-items:center;padding:12px;position:relative" onclick="nextStory()">
+      <img id="storyViewerImg" style="max-width:100%;max-height:70dvh;border-radius:16px;object-fit:contain">
+    </div>
+
+    <div style="padding:16px;text-align:center;background:linear-gradient(transparent,rgba(9,8,18,0.95))">
+      <p id="storyViewerCaption" style="margin:0 0 8px;font-size:15px"></p>
+      <span class="muted" id="storyViewerExpiry"></span>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (NO INBOX / NO MESSAGING IN PRIMARY SPACE) -->
+  <nav id="bottomNav" class="bottom hidden">
+    <button class="on" data-tab="home" onclick="go('home')"><b>⌂</b>Home</button>
+    <button data-tab="reels" onclick="go('reels')"><b>▣</b>Reels</button>
+    <button data-tab="create" onclick="go('create')"><b>⊕</b>Create</button>
+    <button data-tab="explore" onclick="go('explore')"><b>⌕</b>Explore</button>
+    <button data-tab="more" onclick="go('more')"><b>☰</b>Settings</button>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<!-- FIREBASE JS SDK (v10 Compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// ==========================================
+// 1. FIREBASE & CLOUDINARY CONFIGURATION
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCPbIw26nLCoUkPb5u0gBEMR0JFwApWQL8",
+  authDomain: "veil-test-d78b4.firebaseapp.com",
+  projectId: "veil-test-d78b4",
+  storageBucket: "veil-test-d78b4.firebasestorage.app",
+  messagingSenderId: "155035524964",
+  appId: "1:155035524964:web:010e5b8e7931b837e9a471"
+};
+
+// Cloudinary Free Tier Unsigned Upload Configuration
+const CLOUDINARY_CONFIG = {
+  cloudName: "iu9xe0gw",
+  uploadPreset: "veil_photos_test",
+  uploadUrl: "https://api.cloudinary.com/v1_1/iu9xe0gw/image/upload",
+  maxFileSizeBytes: 5 * 1024 * 1024, // 5 MB
+  allowedMimeTypes: ["image/jpeg", "image/jpg", "image/png", "image/webp"],
+  folders: {
+    posts: "veil/posts",
+    stories: "veil/stories",
+    extraSpaceMessages: "veil/extra-space-messages",
+    deletedItems: "veil/deleted-items"
+  }
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// ==========================================
+// 2. APPLICATION STATE
+// ==========================================
+let currentUser = null;
+let postMode = 'public';
+let homeFilter = 'foryou';
+let activeSpaceId = 'primary';
+let activeSpaceAlias = '';
+let allPosts = [];
+let allStories = [];
+let followingSet = new Set();
+let likedPostsSet = new Set();
+let pinnedPostsSet = new Set(JSON.parse(localStorage.getItem('veil_pins') || '[]'));
+let hiddenPostsSet = new Set(JSON.parse(localStorage.getItem('veil_hidden') || '[]'));
+let activeCommentPostId = null;
+let unsubPosts = null;
+let unsubStories = null;
+let unsubComments = null;
+let unsubThreads = null;
+let unsubChatMsgs = null;
+
+// Selected image state
+let selectedPostFile = null;
+let selectedStoryFile = null;
+let selectedChatFile = null;
+
+// Story viewer state
+let currentStoryIdx = 0;
+let storyTimer = null;
+
+// Extra space messaging state
+let activeThreadId = null;
+
+// ==========================================
+// 3. BACKGROUND AUTO-LOCK & PRIVACY GUARD
+// ==========================================
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && currentUser) {
+    document.getElementById('privacyLock').classList.remove('hidden');
+  }
+});
+function unlockSession() {
+  document.getElementById('privacyLock').classList.add('hidden');
+  toast('Session resumed');
+}
+
+// ==========================================
+// 4. AUTHENTICATION FLOW
+// ==========================================
+auth.onAuthStateChanged(async (user) => {
+  currentUser = user;
+  if (user) {
+    document.getElementById('authScreen').classList.remove('on');
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+
+    await db.collection('users').doc(user.uid).set({
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    await loadFollowing();
+    updateSpaceUIState();
+    listenToPosts();
+    listenToStories();
+    renderSampleReels();
+    runBackgroundExpirySweep();
+    go('home');
+  } else {
+    if (unsubPosts) unsubPosts();
+    if (unsubStories) unsubStories();
+    if (unsubThreads) unsubThreads();
+    if (unsubChatMsgs) unsubChatMsgs();
+    document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('authScreen').classList.add('on');
+    document.getElementById('mainApp').classList.add('hidden');
+    document.getElementById('bottomNav').classList.add('hidden');
+  }
+});
+
+async function signUpUser() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  if (!email || pass.length < 6) return toast('Enter valid email & min 6-char password');
+  try {
+    document.getElementById('authStatus').textContent = 'Creating account...';
+    await auth.createUserWithEmailAndPassword(email, pass);
+    toast('Account created & signed in');
+  } catch (e) {
+    document.getElementById('authStatus').textContent = e.message;
+    toast(e.message);
+  }
+}
+
+async function signInUser() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  if (!email || !pass) return toast('Enter email and password');
+  try {
+    document.getElementById('authStatus').textContent = 'Signing in...';
+    await auth.signInWithEmailAndPassword(email, pass);
+    toast('Welcome to VEIL');
+  } catch (e) {
+    document.getElementById('authStatus').textContent = e.message;
+    toast(e.message);
+  }
+}
+
+async function logoutUser() {
+  activeSpaceId = 'primary';
+  activeSpaceAlias = '';
+  updateSpaceUIState();
+  await auth.signOut();
+  toast('Signed out');
+}
+
+// ==========================================
+// 5. NAVIGATION & UI HELPERS
+// ==========================================
+function go(id) {
+  // Enforce Extra Space isolation for messaging
+  if (id === 'extraMessages' && activeSpaceId === 'primary') {
+    return go('home');
+  }
+  document.querySelectorAll('#mainApp .screen').forEach(s => s.classList.remove('on'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('on');
+  document.querySelectorAll('.bottom button').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === id);
+  });
+  if (id === 'explore') renderExplore();
+  if (id === 'more') updateStats();
+  if (id === 'extraMessages') listenToExtraSpaceThreads();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function timeAgo(ts) {
+  if (!ts) return 'Just now';
+  const date = ts.toDate ? ts.toDate() : new Date(ts);
+  const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+  if (diffSec < 60) return 'Just now';
+  if (diffSec < 3600) return Math.floor(diffSec / 60) + 'm ago';
+  if (diffSec < 86400) return Math.floor(diffSec / 3600) + 'h ago';
+  return Math.floor(diffSec / 86400) + 'd ago';
+}
+
+function formatExpiryRemaining(expiresAtMs) {
+  if (!expiresAtMs) return '24h';
+  const remMs = expiresAtMs - Date.now();
+  if (remMs <= 0) return 'Expired';
+  const mins = Math.ceil(remMs / 60000);
+  if (mins < 60) return mins + 'm left';
+  const hrs = Math.ceil(mins / 60);
+  if (hrs < 48) return hrs + 'h left';
+  return Math.ceil(hrs / 24) + 'd left';
+}
+
+// ==========================================
+// 6. CLOUDINARY IMAGE VALIDATION, COMPRESSION & UPLOAD
+// ==========================================
+function validateImageFile(file) {
+  if (!file) return { valid: false, error: 'No file selected' };
+  const type = (file.type || '').toLowerCase();
+  if (!CLOUDINARY_CONFIG.allowedMimeTypes.includes(type)) {
+    return { valid: false, error: 'Only JPG, JPEG, PNG, and WEBP photos are allowed.' };
+  }
+  if (file.size > CLOUDINARY_CONFIG.maxFileSizeBytes) {
+    return { valid: false, error: 'Photo exceeds 5 MB limit. Please choose a smaller image.' };
+  }
+  return { valid: true };
+}
+
+// Client-side canvas compression/optimisation for large photos before upload
+function compressImageIfNeeded(file, maxDim = 1600, quality = 0.82) {
+  return new Promise((resolve) => {
+    // Keep small files (< 450KB) untouched to preserve quality
+    if (file.size < 450 * 1024) return resolve(file);
+
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const outputMime = file.type === 'image/png' ? 'image/webp' : file.type;
+      canvas.toBlob((blob) => {
+        if (blob && blob.size < file.size) {
+          resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), { type: outputMime }));
+        } else {
+          resolve(file);
+        }
+      }, outputMime, quality);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
+function uploadToCloudinary(file, folder, onProgress) {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+    formData.append('folder', folder);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', CLOUDINARY_CONFIG.uploadUrl, true);
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && typeof onProgress === 'function') {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      try {
+        const res = JSON.parse(xhr.responseText || '{}');
+        if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) {
+          resolve({
+            secureUrl: res.secure_url,
+            publicId: res.public_id,
+            assetId: res.asset_id || '',
+            resourceType: res.resource_type || 'image',
+            format: res.format || '',
+            bytes: res.bytes || file.size,
+            folder: folder
+          });
+        } else {
+          reject(new Error(res.error?.message || 'Cloudinary upload failed'));
+        }
+      } catch (err) {
+        reject(new Error('Invalid response from Cloudinary'));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Network error during photo upload'));
+    xhr.send(formData);
+  });
+}
+
+// Track uploaded assets in Firestore `media_assets` & `deleted_media` for cleanup/audit
+async function registerMediaAsset(meta, ownerType, ownerId) {
+  if (!meta || !meta.publicId) return;
+  await db.collection('media_assets').add({
+    publicId: meta.publicId,
+    assetId: meta.assetId || '',
+    secureUrl: meta.secureUrl,
+    resourceType: meta.resourceType || 'image',
+    folder: meta.folder,
+    ownerType: ownerType,
+    ownerId: ownerId,
+    ownerUid: currentUser ? currentUser.uid : '',
+    status: 'active',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+async function queueMediaForCloudinaryDeletion(mediaMeta, ownerType, ownerId, reason) {
+  if (!mediaMeta || !mediaMeta.publicId) return;
+  try {
+    await db.collection('deleted_media').add({
+      publicId: mediaMeta.publicId,
+      assetId: mediaMeta.assetId || '',
+      secureUrl: mediaMeta.secureUrl || '',
+      resourceType: mediaMeta.resourceType || 'image',
+      originalFolder: mediaMeta.folder || '',
+      targetDeletedFolder: CLOUDINARY_CONFIG.folders.deletedItems,
+      ownerType: ownerType,
+      ownerId: ownerId,
+      reason: reason,
+      permanentlyDeletedFromCloudinary: false,
+      queuedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // Update active media_assets record if present
+    const snap = await db.collection('media_assets').where('publicId', '==', mediaMeta.publicId).get();
+    const batch = db.batch();
+    snap.forEach(doc => batch.update(doc.ref, { status: 'deleted_from_firestore', deletedAt: firebase.firestore.FieldValue.serverTimestamp() }));
+    if (!snap.empty) await batch.commit();
+  } catch (e) {
+    console.warn('Deleted media queue error:', e);
+  }
+}
+
+// ==========================================
+// 7. POST CREATION (SIMPLIFIED UI + CLOUDINARY)
+// ==========================================
+function setMode(m) {
+  postMode = m;
+  document.getElementById('pub').classList.toggle('on', m === 'public');
+  document.getElementById('priv').classList.toggle('on', m === 'private');
+  document.getElementById('aliasBox').style.visibility = m === 'private' ? 'hidden' : 'visible';
+}
+
+function handlePostImageSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const check = validateImageFile(file);
+  if (!check.valid) {
+    event.target.value = '';
+    return toast(check.error);
+  }
+  selectedPostFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('postImgPreview').src = e.target.result;
+    document.getElementById('postImgMeta').textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+    document.getElementById('postImgPreviewBox').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPostImage() {
+  selectedPostFile = null;
+  document.getElementById('postImgInput').value = '';
+  document.getElementById('postImgPreviewBox').classList.add('hidden');
+  document.getElementById('uploadProgressBox').classList.add('hidden');
+}
+
+async function publish() {
+  const text = document.getElementById('body').value.trim();
+  if (!text && !selectedPostFile) return toast('Write something or attach a photo');
+
+  const btn = document.getElementById('publishBtn');
+  btn.disabled = true;
+
+  let uploadedMedia = null;
+  try {
+    if (selectedPostFile) {
+      const progBox = document.getElementById('uploadProgressBox');
+      const progFill = document.getElementById('uploadProgressFill');
+      const progPct = document.getElementById('uploadPctText');
+      const statusTxt = document.getElementById('uploadStatusText');
+      progBox.classList.remove('hidden');
+      statusTxt.textContent = 'Optimising photo...';
+      progFill.style.width = '10%';
+      progPct.textContent = '10%';
+
+      const optimizedFile = await compressImageIfNeeded(selectedPostFile);
+      statusTxt.textContent = 'Uploading to Cloudinary...';
+
+      uploadedMedia = await uploadToCloudinary(optimizedFile, CLOUDINARY_CONFIG.folders.posts, (pct) => {
+        progFill.style.width = pct + '%';
+        progPct.textContent = pct + '%';
+      });
+    }
+
+    const expiryMinutes = parseInt(document.getElementById('expiry').value, 10) || 1440;
+    const expiresAt = Date.now() + expiryMinutes * 60 * 1000;
+
+    let displayAuthor = 'Anonymous';
+    if (postMode === 'private') {
+      displayAuthor = 'Unknown';
+    } else {
+      const typedAlias = document.getElementById('alias').value.trim();
+      if (activeSpaceId !== 'primary' && activeSpaceAlias && !typedAlias) {
+        displayAuthor = activeSpaceAlias;
+      } else {
+        displayAuthor = typedAlias || 'Anonymous';
+      }
+    }
+
+    const postPayload = {
+      ownerUid: currentUser.uid,
+      spaceId: activeSpaceId,
+      visibility: postMode,
+      authorAlias: displayAuthor,
+      text: text,
+      mediaUrl: uploadedMedia ? uploadedMedia.secureUrl : '',
+      mediaPublicId: uploadedMedia ? uploadedMedia.publicId : '',
+      mediaAssetId: uploadedMedia ? uploadedMedia.assetId : '',
+      mediaResourceType: uploadedMedia ? uploadedMedia.resourceType : '',
+      mediaFolder: uploadedMedia ? uploadedMedia.folder : '',
+      likeCount: 0,
+      commentCount: 0,
+      expiresAt: expiresAt,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    const docRef = await db.collection('posts').add(postPayload);
+    if (uploadedMedia) {
+      await registerMediaAsset(uploadedMedia, 'post', docRef.id);
+    }
+
+    document.getElementById('body').value = '';
+    clearPostImage();
+    go('home');
+    toast(postMode === 'private' ? 'Published as Unknown' : 'Published');
+  } catch (e) {
+    // Handle abandoned upload if Cloudinary succeeded but Firestore write failed
+    if (uploadedMedia) {
+      await queueMediaForCloudinaryDeletion(uploadedMedia, 'post', 'abandoned_upload', 'Firestore publish failed');
+    }
+    toast('Publish failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ==========================================
+// 8. CASCADING DELETION & AUTOMATIC EXPIRY CLEANUP
+// ==========================================
+async function deleteSubcollectionDocs(parentRef, subcollectionName) {
+  const snap = await parentRef.collection(subcollectionName).get();
+  if (snap.empty) return;
+  const batch = db.batch();
+  snap.forEach(doc => batch.delete(doc.ref));
+  await batch.commit();
+}
+
+async function cascadeDeletePost(post, reason = 'user_deleted') {
+  const postRef = db.collection('posts').doc(post.id);
+  try {
+    // 1. Delete comments & likes subcollections first (prevent orphaned Firestore data)
+    await deleteSubcollectionDocs(postRef, 'comments');
+    await deleteSubcollectionDocs(postRef, 'likes');
+
+    // 2. Queue Cloudinary media in deleted-items tracker if present
+    if (post.mediaPublicId) {
+      await queueMediaForCloudinaryDeletion({
+        publicId: post.mediaPublicId,
+        assetId: post.mediaAssetId,
+        secureUrl: post.mediaUrl,
+        resourceType: post.mediaResourceType || 'image',
+        folder: post.mediaFolder || CLOUDINARY_CONFIG.folders.posts
+      }, 'post', post.id, reason);
+    }
+
+    // 3. Delete parent post document
+    await postRef.delete();
+
+    // 4. Clean local pin state
+    if (pinnedPostsSet.has(post.id)) {
+      pinnedPostsSet.delete(post.id);
+      localStorage.setItem('veil_pins', JSON.stringify([...pinnedPostsSet]));
+    }
+  } catch (e) {
+    console.warn('Cascade delete post failed:', e);
+  }
+}
+
+async function cascadeDeleteStory(story, reason = 'story_expired') {
+  try {
+    if (story.mediaPublicId) {
+      await queueMediaForCloudinaryDeletion({
+        publicId: story.mediaPublicId,
+        assetId: story.mediaAssetId,
+        secureUrl: story.mediaUrl,
+        resourceType: story.mediaResourceType || 'image',
+        folder: story.mediaFolder || CLOUDINARY_CONFIG.folders.stories
+      }, 'story', story.id, reason);
+    }
+    await db.collection('stories').doc(story.id).delete();
+  } catch (e) {
+    console.warn('Cascade delete story failed:', e);
+  }
+}
+
+// Sweep expired posts, stories, and extra-space threads owned by current user
+async function runBackgroundExpirySweep() {
+  if (!currentUser) return;
+  const now = Date.now();
+  try {
+    const expiredPostsSnap = await db.collection('posts')
+      .where('ownerUid', '==', currentUser.uid)
+      .where('expiresAt', '<=', now)
+      .get();
+    for (const doc of expiredPostsSnap.docs) {
+      await cascadeDeletePost({ id: doc.id, ...doc.data() }, 'expired');
+    }
+
+    const expiredStoriesSnap = await db.collection('stories')
+      .where('ownerUid', '==', currentUser.uid)
+      .where('expiresAt', '<=', now)
+      .get();
+    for (const doc of expiredStoriesSnap.docs) {
+      await cascadeDeleteStory({ id: doc.id, ...doc.data() }, 'expired');
+    }
+  } catch (_) {}
+}
+
+// ==========================================
+// 9. REAL-TIME FEED & UPDATED POST CARD UI
+// ==========================================
+function listenToPosts() {
+  if (unsubPosts) unsubPosts();
+  unsubPosts = db.collection('posts')
+    .orderBy('createdAt', 'desc')
+    .limit(80)
+    .onSnapshot(async (snapshot) => {
+      const now = Date.now();
+      const validPosts = [];
+
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        const post = { id: doc.id, ...data };
+
+        // Immediately exclude expired posts from UI
+        if (post.expiresAt && post.expiresAt <= now) {
+          if (currentUser && post.ownerUid === currentUser.uid) {
+            cascadeDeletePost(post, 'expired');
+          }
+          return;
+        }
+
+        const postSpace = post.spaceId || 'primary';
+        if (postSpace !== activeSpaceId) return;
+        if (hiddenPostsSet.has(post.id)) return;
+
+        validPosts.push(post);
+      });
+
+      allPosts = validPosts;
+      await syncUserLikes();
+      renderFeed();
+    }, (err) => {
+      document.getElementById('feed').innerHTML = `<div class="panel pad muted">Feed error: ${escapeHtml(err.message)}</div>`;
+    });
+}
+
+async function syncUserLikes() {
+  if (!currentUser) return;
+  const checks = allPosts.slice(0, 30).map(async (p) => {
+    const likeDoc = await db.collection('posts').doc(p.id).collection('likes').doc(currentUser.uid).get();
+    if (likeDoc.exists) likedPostsSet.add(p.id);
+    else likedPostsSet.delete(p.id);
+  });
+  await Promise.all(checks);
+}
+
+function setHomeTab(tab) {
+  homeFilter = tab;
+  document.getElementById('tabForYou').classList.toggle('on', tab === 'foryou');
+  document.getElementById('tabFollowing').classList.toggle('on', tab === 'following');
+  renderFeed();
+}
+
+function renderFeed() {
+  const feedEl = document.getElementById('feed');
+  let postsToShow = allPosts;
+
+  if (homeFilter === 'following') {
+    postsToShow = allPosts.filter(p => followingSet.has(p.ownerUid));
+  }
+
+  if (!postsToShow.length) {
+    feedEl.innerHTML = `<div class="panel pad" style="text-align:center">
+      <b>${homeFilter === 'following' ? 'No posts from followed creators yet' : 'No active posts yet'}</b>
+      <p class="muted">Tap "Create" to share a post.</p>
+    </div>`;
+    return;
+  }
+
+  feedEl.innerHTML = postsToShow.map(p => renderPostCard(p)).join('');
+}
+
+function renderPostCard(p) {
+  const isPrivate = p.visibility === 'private';
+  const displayName = isPrivate ? 'Unknown' : (p.authorAlias || 'Anonymous');
+  const isLiked = likedPostsSet.has(p.id);
+  const isPinned = pinnedPostsSet.has(p.id);
+  const isFollowing = followingSet.has(p.ownerUid);
+  const isOwn = currentUser && p.ownerUid === currentUser.uid;
+  const totalInteractions = (p.likeCount || 0) + (p.commentCount || 0);
+
+  const authorHtml = isPrivate
+    ? `<b>Unknown</b>`
+    : `<b class="clickable-author" onclick="openPublicAuthor('${escapeHtml(displayName)}', '${p.ownerUid}')">${escapeHtml(displayName)}</b>`;
+
+  // UI rules implemented:
+  // - No Public/Private labels below usernames
+  // - No "Your Post" label
+  // - No visible "Pinned" text; small pin icon beside ellipsis
+  // - Interactions icon & count in bottom-right slot previously occupied by Pinned/Your Post
+  return `
+    <article class="post">
+      <div class="pad row">
+        <span class="avatar">${isPrivate ? '👤' : '◉'}</span>
+        <div style="flex:1">
+          ${authorHtml}
+          <div class="muted">${timeAgo(p.createdAt)}</div>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="pill" style="padding:4px 8px;${isPinned ? 'border-color:var(--purple);color:#c59bff' : 'color:var(--muted)'}" onclick="togglePin('${p.id}')" title="Pin post">${isPinned ? '📌' : '📍'}</button>
+          <button class="pill" style="padding:4px 9px" onclick="postOptions('${p.id}', '${p.ownerUid}')">•••</button>
+        </div>
+      </div>
+
+      ${p.text ? `<div class="posttext">${escapeHtml(p.text)}</div>` : ''}
+
+      ${p.mediaUrl ? `<div class="media"><img src="${escapeHtml(p.mediaUrl)}" alt="VEIL post media" loading="lazy"></div>` : ''}
+
+      <div class="actions">
+        <button class="${isLiked ? 'liked' : ''}" onclick="toggleLike('${p.id}')">${isLiked ? '♥' : '♡'} ${p.likeCount || 0}</button>
+        <button onclick="openComments('${p.id}')">◯ ${p.commentCount || 0}</button>
+        <button onclick="sharePost('${p.id}', ${isPrivate})">↗ Share</button>
+        ${!isOwn ? `<button class="${isFollowing ? 'pinned' : ''}" onclick="toggleFollow('${p.ownerUid}')">${isFollowing ? '✓ Following' : '＋ Follow'}</button>` : '<span></span>'}
+      </div>
+
+      <div class="pad row between" style="padding-top:9px;padding-bottom:9px">
+        <span class="muted">⏳ ${formatExpiryRemaining(p.expiresAt)}</span>
+        <span class="muted" title="Total interactions">⚡ ${totalInteractions}</span>
+      </div>
+    </article>
+  `;
+}
+
+// ==========================================
+// 10. STORIES / MOMENTS WITH CLOUDINARY & EXPIRY
+// ==========================================
+function openCreateStory() {
+  clearStoryImage();
+  document.getElementById('storyCaption').value = '';
+  document.getElementById('storyAlias').value = activeSpaceId !== 'primary' && activeSpaceAlias ? activeSpaceAlias : '';
+  go('createStory');
+}
+
+function handleStoryImageSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const check = validateImageFile(file);
+  if (!check.valid) {
+    event.target.value = '';
+    return toast(check.error);
+  }
+  selectedStoryFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('storyImgPreview').src = e.target.result;
+    document.getElementById('storyImgPreviewBox').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearStoryImage() {
+  selectedStoryFile = null;
+  document.getElementById('storyImgInput').value = '';
+  document.getElementById('storyImgPreviewBox').classList.add('hidden');
+  document.getElementById('storyProgressBox').classList.add('hidden');
+}
+
+async function publishStory() {
+  if (!selectedStoryFile) return toast('Select a photo for your story');
+  const btn = document.getElementById('publishStoryBtn');
+  btn.disabled = true;
+
+  let uploadedMedia = null;
+  try {
+    const progBox = document.getElementById('storyProgressBox');
+    const progFill = document.getElementById('storyProgressFill');
+    progBox.classList.remove('hidden');
+    progFill.style.width = '15%';
+
+    const optimizedFile = await compressImageIfNeeded(selectedStoryFile);
+    uploadedMedia = await uploadToCloudinary(optimizedFile, CLOUDINARY_CONFIG.folders.stories, (pct) => {
+      progFill.style.width = pct + '%';
+    });
+
+    const expiryMinutes = parseInt(document.getElementById('storyExpiry').value, 10) || 1440;
+    const expiresAt = Date.now() + expiryMinutes * 60 * 1000;
+    const alias = document.getElementById('storyAlias').value.trim() || 'Anonymous';
+    const caption = document.getElementById('storyCaption').value.trim();
+
+    const docRef = await db.collection('stories').add({
+      ownerUid: currentUser.uid,
+      spaceId: activeSpaceId,
+      authorAlias: alias,
+      caption: caption,
+      mediaUrl: uploadedMedia.secureUrl,
+      mediaPublicId: uploadedMedia.publicId,
+      mediaAssetId: uploadedMedia.assetId,
+      mediaResourceType: uploadedMedia.resourceType,
+      mediaFolder: uploadedMedia.folder,
+      expiresAt: expiresAt,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await registerMediaAsset(uploadedMedia, 'story', docRef.id);
+    clearStoryImage();
+    go('home');
+    toast('Story shared');
+  } catch (e) {
+    if (uploadedMedia) {
+      await queueMediaForCloudinaryDeletion(uploadedMedia, 'story', 'abandoned_upload', 'Story publish failed');
+    }
+    toast('Story upload failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function listenToStories() {
+  if (unsubStories) unsubStories();
+  unsubStories = db.collection('stories')
+    .orderBy('createdAt', 'desc')
+    .limit(40)
+    .onSnapshot(snap => {
+      const now = Date.now();
+      const active = [];
+      snap.forEach(doc => {
+        const s = { id: doc.id, ...doc.data() };
+        if (s.expiresAt && s.expiresAt <= now) {
+          if (currentUser && s.ownerUid === currentUser.uid) {
+            cascadeDeleteStory(s, 'expired');
+          }
+          return;
+        }
+        if ((s.spaceId || 'primary') !== activeSpaceId) return;
+        active.push(s);
+      });
+      allStories = active;
+      renderStoriesStrip();
+    });
+}
+
+function renderStoriesStrip() {
+  const strip = document.getElementById('storiesStrip');
+  const addCard = `
+    <div class="story-card" onclick="openCreateStory()">
+      <div class="story-ring add"><div class="story-inner">＋</div></div>
+      <small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Add Story</small>
+    </div>`;
+
+  const storyCards = allStories.map((s, idx) => `
+    <div class="story-card" onclick="openStoryViewer(${idx})">
+      <div class="story-ring">
+        <div class="story-inner"><img src="${escapeHtml(s.mediaUrl)}" alt="Story"></div>
+      </div>
+      <small class="muted" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.authorAlias || 'Anonymous')}</small>
+    </div>
+  `).join('');
+
+  strip.innerHTML = addCard + storyCards;
+}
+
+function openStoryViewer(idx) {
+  if (!allStories[idx]) return;
+  currentStoryIdx = idx;
+  const s = allStories[idx];
+
+  // Immediately check expiry on open
+  if (s.expiresAt && s.expiresAt <= Date.now()) {
+    closeStoryViewer();
+    listenToStories();
+    return toast('Story expired');
+  }
+
+  document.getElementById('storyViewerModal').classList.remove('hidden');
+  document.getElementById('storyViewerAuthor').textContent = s.authorAlias || 'Anonymous';
+  document.getElementById('storyViewerTime').textContent = timeAgo(s.createdAt);
+  document.getElementById('storyViewerImg').src = s.mediaUrl;
+  document.getElementById('storyViewerCaption').textContent = s.caption || '';
+  document.getElementById('storyViewerExpiry').textContent = '⏳ ' + formatExpiryRemaining(s.expiresAt);
+
+  const delBtn = document.getElementById('deleteStoryBtn');
+  if (currentUser && s.ownerUid === currentUser.uid) {
+    delBtn.classList.remove('hidden');
+  } else {
+    delBtn.classList.add('hidden');
+  }
+
+  const barsHtml = allStories.map((_, i) => {
+    const cls = i < idx ? 'done' : (i === idx ? 'active' : '');
+    return `<div class="story-bar ${cls}"><i></i></div>`;
+  }).join('');
+  document.getElementById('storyProgressBars').innerHTML = barsHtml;
+
+  clearTimeout(storyTimer);
+  storyTimer = setTimeout(() => nextStory(), 5000);
+}
+
+function nextStory() {
+  if (currentStoryIdx + 1 < allStories.length) {
+    openStoryViewer(currentStoryIdx + 1);
+  } else {
+    closeStoryViewer();
+  }
+}
+
+function closeStoryViewer() {
+  clearTimeout(storyTimer);
+  document.getElementById('storyViewerModal').classList.add('hidden');
+}
+
+async function deleteCurrentStory() {
+  const s = allStories[currentStoryIdx];
+  if (!s) return;
+  closeStoryViewer();
+  await cascadeDeleteStory(s, 'user_deleted');
+  toast('Story deleted');
+}
+
+// ==========================================
+// 11. IMAGE-BASED FULLSCREEN VERTICAL SWIPE REELS
+// ==========================================
+const SAMPLE_IMAGE_REELS = [
+  {
+    id: 'sample_reel_1',
+    author: 'Unknown',
+    caption: 'Late night rain reflections on empty streets.',
+    label: 'Sample Image Reel · 1 / 4',
+    image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 'sample_reel_2',
+    author: 'ShadowWalker',
+    caption: 'Neon skyline without a name attached.',
+    label: 'Sample Image Reel · 2 / 4',
+    image: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 'sample_reel_3',
+    author: 'VelvetEcho',
+    caption: 'Quiet forest mist before sunrise.',
+    label: 'Sample Image Reel · 3 / 4',
+    image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    id: 'sample_reel_4',
+    author: 'Anonymous',
+    caption: 'Ocean horizon — no profile, just the view.',
+    label: 'Sample Image Reel · 4 / 4',
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80'
+  }
+];
+
+let likedSampleReels = new Set();
+
+function renderSampleReels() {
+  const vp = document.getElementById('reelsViewport');
+  vp.innerHTML = SAMPLE_IMAGE_REELS.map(r => {
+    const liked = likedSampleReels.has(r.id);
+    return `
+      <div class="reel-slide" style="background-image:url('${r.image}')">
+        <div class="row between">
+          <span class="tag">${r.label}</span>
+          <span class="muted">Swipe up / down</span>
+        </div>
+        <div class="row between" style="align-items:flex-end">
+          <div style="max-width:74%">
+            <b style="font-size:16px">${escapeHtml(r.author)}</b>
+            <p style="margin:6px 0 0;color:#ece6f8;line-height:1.4">${escapeHtml(r.caption)}</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="pill ${liked ? 'on' : ''}" onclick="toggleSampleReelLike('${r.id}')">${liked ? '♥ Liked' : '♡ Like'}</button>
+            <button class="pill" onclick="toast('Sample image reel shared')">↗ Share</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleSampleReelLike(id) {
+  if (likedSampleReels.has(id)) likedSampleReels.delete(id);
+  else likedSampleReels.add(id);
+  renderSampleReels();
+}
+
+// ==========================================
+// 12. LIKES, FOLLOWS, PINS, SHARE, MODERATION
+// ==========================================
+async function toggleLike(postId) {
+  if (!currentUser) return;
+  const postRef = db.collection('posts').doc(postId);
+  const likeRef = postRef.collection('likes').doc(currentUser.uid);
+
+  try {
+    if (likedPostsSet.has(postId)) {
+      likedPostsSet.delete(postId);
+      await likeRef.delete();
+      await postRef.update({ likeCount: firebase.firestore.FieldValue.increment(-1) });
+    } else {
+      likedPostsSet.add(postId);
+      await likeRef.set({ createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await postRef.update({ likeCount: firebase.firestore.FieldValue.increment(1) });
+    }
+  } catch (e) {
+    toast('Like update failed: ' + e.message);
+  }
+}
+
+async function loadFollowing() {
+  if (!currentUser) return;
+  const snap = await db.collection('users').doc(currentUser.uid).collection('following').get();
+  followingSet.clear();
+  snap.forEach(doc => followingSet.add(doc.id));
+  updateStats();
+}
+
+async function toggleFollow(targetUid) {
+  if (!currentUser || targetUid === currentUser.uid) return;
+  const followRef = db.collection('users').doc(currentUser.uid).collection('following').doc(targetUid);
+  try {
+    if (followingSet.has(targetUid)) {
+      followingSet.delete(targetUid);
+      await followRef.delete();
+      toast('Unfollowed');
+    } else {
+      followingSet.add(targetUid);
+      await followRef.set({ createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      toast('Following');
+    }
+    updateStats();
+    renderFeed();
+  } catch (e) {
+    toast('Follow error: ' + e.message);
+  }
+}
+
+function togglePin(postId) {
+  if (pinnedPostsSet.has(postId)) {
+    pinnedPostsSet.delete(postId);
+    toast('Unpinned');
+  } else {
+    pinnedPostsSet.add(postId);
+    toast('Pinned');
+  }
+  localStorage.setItem('veil_pins', JSON.stringify([...pinnedPostsSet]));
+  renderFeed();
+}
+
+function sharePost(postId, isPrivate) {
+  const msg = isPrivate
+    ? 'Shared VEIL post (Author: Unknown)'
+    : 'Shared VEIL post';
+  if (navigator.share) {
+    navigator.share({ title: 'VEIL', text: msg }).catch(() => {});
+  } else {
+    toast(msg);
+  }
+}
+
+async function postOptions(postId, ownerUid) {
+  const isOwn = currentUser && ownerUid === currentUser.uid;
+  if (isOwn) {
+    if (confirm('Delete this post and clear its data?')) {
+      const post = allPosts.find(p => p.id === postId) || { id: postId };
+      await cascadeDeletePost(post, 'user_deleted');
+      toast('Post & database records deleted');
+    }
+  } else {
+    const choice = prompt('Type 1 to Mark Not Interested, or 2 to Report Post:');
+    if (choice === '1') {
+      hiddenPostsSet.add(postId);
+      localStorage.setItem('veil_hidden', JSON.stringify([...hiddenPostsSet]));
+      renderFeed();
+      toast('Hidden from your feed');
+    } else if (choice === '2') {
+      await db.collection('reports').add({
+        postId,
+        reporterUid: currentUser.uid,
+        reason: 'User reported',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast('Report submitted');
+    }
+  }
+}
+
+// ==========================================
+// 13. CLICKABLE PUBLIC IDENTITY VIEW
+// ==========================================
+function openPublicAuthor(aliasName, ownerUid) {
+  document.getElementById('authorProfileName').textContent = aliasName;
+  const fBtn = document.getElementById('authorProfileFollowBtn');
+  if (currentUser && ownerUid === currentUser.uid) {
+    fBtn.textContent = 'You';
+    fBtn.onclick = null;
+  } else {
+    fBtn.textContent = followingSet.has(ownerUid) ? '✓ Following' : '＋ Follow';
+    fBtn.onclick = async () => {
+      await toggleFollow(ownerUid);
+      fBtn.textContent = followingSet.has(ownerUid) ? '✓ Following' : '＋ Follow';
+    };
+  }
+
+  const publicPosts = allPosts.filter(p => p.visibility === 'public' && p.ownerUid === ownerUid && (p.authorAlias || 'Anonymous') === aliasName);
+  document.getElementById('authorPostsList').innerHTML = publicPosts.length
+    ? publicPosts.map(p => renderPostCard(p)).join('')
+    : `<div class="panel pad muted">No other public posts by this alias.</div>`;
+
+  go('authorView');
+}
+
+// ==========================================
+// 14. EXPANDABLE BOTTOM-SHEET COMMENTS & OTM
+// ==========================================
+const ADJECTIVES = ['Quiet', 'Silent', 'Velvet', 'Cosmic', 'Neon', 'Misty', 'Lunar', 'Hidden', 'Silver', 'Astral'];
+const NOUNS = ['River', 'Echo', 'Shadow', 'Wave', 'Spark', 'Breeze', 'Owl', 'Comet', 'Lotus', 'Drift'];
+
+function getPostScopedCommenterName(postId, commenterUid, postOwnerUid, isPublicPost) {
+  if (commenterUid === postOwnerUid) {
+    return isPublicPost ? 'Poster (Owner)' : 'Poster';
+  }
+  const seedStr = postId + ':' + commenterUid;
+  let hash = 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+    hash |= 0;
+  }
+  const abs = Math.abs(hash);
+  const adj = ADJECTIVES[abs % ADJECTIVES.length];
+  const noun = NOUNS[Math.floor(abs / ADJECTIVES.length) % NOUNS.length];
+  const num = (abs % 89) + 10;
+  return `${adj}${noun}#${num}`;
+}
+
+function openComments(postId) {
+  activeCommentPostId = postId;
+  const post = allPosts.find(p => p.id === postId);
+  if (!post) return;
+
+  const isPrivate = post.visibility === 'private';
+  document.getElementById('commentPostHeader').innerHTML = `
+    <div class="row between">
+      <b>${isPrivate ? 'Unknown' : escapeHtml(post.authorAlias)}</b>
+      <span class="muted">${timeAgo(post.createdAt)}</span>
+    </div>
+    <p style="margin:6px 0 0">${escapeHtml(post.text)}</p>
+  `;
+
+  const otmSection = document.getElementById('otmSection');
+  if (isPrivate) {
+    otmSection.classList.remove('hidden');
+    setupOtmUi(post);
+  } else {
+    otmSection.classList.add('hidden');
+  }
+
+  if (unsubComments) unsubComments();
+  unsubComments = db.collection('posts').doc(postId).collection('comments')
+    .orderBy('createdAt', 'asc')
+    .onSnapshot(snap => {
+      const listEl = document.getElementById('commentsList');
+      if (snap.empty) {
+        listEl.innerHTML = `<div class="muted" style="padding:10px 0">No comments yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = snap.docs.map(doc => {
+        const c = doc.data();
+        const scopedName = getPostScopedCommenterName(postId, c.ownerUid, post.ownerUid, !isPrivate);
+        const isPoster = c.ownerUid === post.ownerUid;
+        return `
+          <div class="comment-item">
+            <div class="row between" style="margin-bottom:4px">
+              <b style="color:${isPoster ? '#c59bff' : '#f8f5ff'}">${escapeHtml(scopedName)}</b>
+              <span class="muted">${timeAgo(c.createdAt)}</span>
+            </div>
+            <div style="font-size:14px">${escapeHtml(c.text)}</div>
+          </div>
+        `;
+      }).join('');
+    });
+
+  // Open as bottom sheet over existing feed (no screen navigation)
+  const sheet = document.getElementById('commentsBottomSheet');
+  sheet.classList.remove('expanded');
+  document.getElementById('sheetExpandBtn').textContent = '⤢ Expand';
+  document.getElementById('commentsSheetBackdrop').classList.remove('hidden');
+}
+
+function toggleCommentsSheetExpand() {
+  const sheet = document.getElementById('commentsBottomSheet');
+  const isExpanded = sheet.classList.toggle('expanded');
+  document.getElementById('sheetExpandBtn').textContent = isExpanded ? '⤡ Collapse' : '⤢ Expand';
+}
+
+function closeCommentsSheet() {
+  if (unsubComments) unsubComments();
+  activeCommentPostId = null;
+  document.getElementById('commentsSheetBackdrop').classList.add('hidden');
+}
+
+function closeCommentsSheetOnBackdrop(event) {
+  if (event.target.id === 'commentsSheetBackdrop') {
+    closeCommentsSheet();
+  }
+}
+
+async function submitComment() {
+  if (!activeCommentPostId || !currentUser) return;
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  try {
+    const postRef = db.collection('posts').doc(activeCommentPostId);
+    await postRef.collection('comments').add({
+      ownerUid: currentUser.uid,
+      text: text,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await postRef.update({ commentCount: firebase.firestore.FieldValue.increment(1) });
+    input.value = '';
+  } catch (e) {
+    toast('Comment error: ' + e.message);
+  }
+}
+
+function setupOtmUi(post) {
+  const box = document.getElementById('otmActions');
+  const isOwner = currentUser && post.ownerUid === currentUser.uid;
+  const otmKey = `veil_otm_${post.id}`;
+  const existingOtm = JSON.parse(localStorage.getItem(otmKey) || 'null');
+
+  if (isOwner) {
+    if (existingOtm && existingOtm.requested) {
+      box.innerHTML = `
+        <div class="panel pad" style="margin:0">
+          <b>Incoming OTM Identity Request</b>
+          <p class="muted">A reader requested your public or extra-space identity.</p>
+          <button class="pill on" onclick="respondOtm('${post.id}')">Reveal Alias to Requester Only</button>
+        </div>`;
+    } else {
+      box.innerHTML = `<span class="muted">No OTM identity requests yet.</span>`;
+    }
+  } else {
+    if (existingOtm && existingOtm.response) {
+      box.innerHTML = `<div class="panel pad" style="margin:0;border-color:var(--success)">
+        <b style="color:var(--success)">Private OTM Response:</b>
+        <p style="margin:4px 0 0">${escapeHtml(existingOtm.response)}</p>
+      </div>`;
+    } else if (existingOtm && existingOtm.requested) {
+      box.innerHTML = `<span class="muted">✓ OTM Identity Request sent.</span>`;
+    } else {
+      box.innerHTML = `<button class="pill on" onclick="requestOtm('${post.id}')">✉ Send OTM Identity Request</button>`;
+    }
+  }
+}
+
+function requestOtm(postId) {
+  localStorage.setItem(`veil_otm_${postId}`, JSON.stringify({ requested: true }));
+  toast('OTM request sent');
+  const post = allPosts.find(p => p.id === postId);
+  if (post) setupOtmUi(post);
+}
+
+function respondOtm(postId) {
+  const replyAlias = prompt('Enter the alias to reveal privately:');
+  if (!replyAlias) return;
+  localStorage.setItem(`veil_otm_${postId}`, JSON.stringify({ requested: true, response: `Shared identity: ${replyAlias}` }));
+  toast('OTM response sent');
+  const post = allPosts.find(p => p.id === postId);
+  if (post) setupOtmUi(post);
+}
+
+// ==========================================
+// 15. EXPLORE & SEARCH
+// ==========================================
+function quickSearch(term) {
+  document.getElementById('searchInput').value = term;
+  renderExplore();
+}
+
+function renderExplore() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const resEl = document.getElementById('exploreResults');
+  const matches = allPosts.filter(p => {
+    const author = p.visibility === 'private' ? 'unknown' : (p.authorAlias || '').toLowerCase();
+    return !q || (p.text || '').toLowerCase().includes(q) || author.includes(q);
+  });
+
+  resEl.innerHTML = matches.length
+    ? matches.map(p => renderPostCard(p)).join('')
+    : `<div class="panel pad muted">No matching posts found.</div>`;
+}
+
+// ==========================================
+// 16. SETTINGS: SEPARATE SCREENS FOR HISTORY, PINS & DELETED MEDIA
+// ==========================================
+function updateStats() {
+  document.getElementById('statFollowing').textContent = followingSet.size;
+  document.getElementById('statFollowers').textContent = allPosts.filter(p => p.ownerUid === currentUser?.uid).length * 3;
+}
+
+function openHistoryScreen() {
+  const myPublic = allPosts.filter(p => currentUser && p.ownerUid === currentUser.uid && p.visibility === 'public');
+  document.getElementById('historyList').innerHTML = myPublic.length
+    ? myPublic.map(p => renderPostCard(p)).join('')
+    : `<div class="panel pad muted">No active public posts. (Private posts never appear here.)</div>`;
+  go('historyScreen');
+}
+
+function openPinnedScreen() {
+  const pinned = allPosts.filter(p => pinnedPostsSet.has(p.id));
+  document.getElementById('pinnedList').innerHTML = pinned.length
+    ? pinned.map(p => renderPostCard(p)).join('')
+    : `<div class="panel pad muted">No pinned posts yet.</div>`;
+  go('pinnedScreen');
+}
+
+async function openDeletedMediaScreen() {
+  go('deletedMediaScreen');
+  const listEl = document.getElementById('deletedMediaList');
+  listEl.innerHTML = `<div class="muted">Loading deleted media queue...</div>`;
+  try {
+    const snap = await db.collection('deleted_media').orderBy('queuedAt', 'desc').limit(50).get();
+    if (snap.empty) {
+      listEl.innerHTML = `<div class="muted">No media awaiting manual deletion in Cloudinary.</div>`;
+      return;
+    }
+    listEl.innerHTML = snap.docs.map(doc => {
+      const d = doc.data();
+      return `
+        <div class="comment-item">
+          <div class="row between">
+            <b style="font-size:13px;word-break:break-all">${escapeHtml(d.publicId)}</b>
+            <span class="tag">${escapeHtml(d.reason || 'deleted')}</span>
+          </div>
+          <div class="muted" style="margin-top:4px">Original folder: ${escapeHtml(d.originalFolder)} · Type: ${escapeHtml(d.resourceType || 'image')}</div>
+          <div class="muted">Status: Removed from feed & Firestore · Awaiting permanent deletion in Cloudinary</div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    listEl.innerHTML = `<div class="muted">Could not load queue: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function openNotifications() {
+  toast('VEIL: New activity in your space');
+}
+
+// ==========================================
+// 17. EXTRA SPACE UNIVERSAL ENTRANCE (SILENT WRONG PIN)
+// ==========================================
+function getStoredSpaces() {
+  const defaults = {
+    '1234': { id: 'sec_space_alpha', alias: 'VelvetPhantom' }
+  };
+  const saved = JSON.parse(localStorage.getItem('veil_sec_spaces') || '{}');
+  return { ...defaults, ...saved };
+}
+
+function createSecondarySpace() {
+  const pin = document.getElementById('newSpacePin').value.trim();
+  const alias = document.getElementById('newSpaceAlias').value.trim() || 'HiddenMember';
+  if (pin.length < 4) return;
+
+  const spaces = JSON.parse(localStorage.getItem('veil_sec_spaces') || '{}');
+  const spaceId = 'sec_' + btoa(pin).replace(/[^a-zA-Z0-9]/g, '').slice(0, 10);
+  spaces[pin] = { id: spaceId, alias: alias };
+  localStorage.setItem('veil_sec_spaces', JSON.stringify(spaces));
+
+  document.getElementById('newSpacePin').value = '';
+  document.getElementById('newSpaceAlias').value = '';
+  enterSecondarySpace(spaceId, alias);
+}
+
+function unlockSecondarySpace() {
+  const pin = document.getElementById('spacePinInput').value.trim();
+  document.getElementById('spacePinInput').value = '';
+  if (!pin) return; // Wrong/empty PIN does absolutely nothing
+
+  const spaces = getStoredSpaces();
+  const match = spaces[pin];
+  if (match) {
+    enterSecondarySpace(match.id, match.alias);
+  }
+  // Wrong PIN: no error message, no toast, no navigation, stay on same screen
+}
+
+function enterSecondarySpace(spaceId, alias) {
+  activeSpaceId = spaceId;
+  activeSpaceAlias = alias;
+  updateSpaceUIState();
+  listenToPosts();
+  listenToStories();
+  go('home');
+}
+
+function switchToPrimarySpace() {
+  activeSpaceId = 'primary';
+  activeSpaceAlias = '';
+  activeThreadId = null;
+  if (unsubThreads) unsubThreads();
+  if (unsubChatMsgs) unsubChatMsgs();
+  updateSpaceUIState();
+  listenToPosts();
+  listenToStories();
+  go('home');
+}
+
+function updateSpaceUIState() {
+  const isExtra = activeSpaceId !== 'primary';
+  document.getElementById('headerExtraMsgBtn').classList.toggle('hidden', !isExtra);
+  document.getElementById('extraSpaceMsgMenuBtn').classList.toggle('hidden', !isExtra);
+  document.getElementById('exitExtraSpaceBtn').classList.toggle('hidden', !isExtra);
+}
+
+// ==========================================
+// 18. EXTRA SPACE EXCLUSIVE MESSAGING
+// ==========================================
+function listenToExtraSpaceThreads() {
+  if (activeSpaceId === 'primary' || !currentUser) return;
+  if (unsubThreads) unsubThreads();
+
+  unsubThreads = db.collection('extra_space_threads')
+    .where('spaceId', '==', activeSpaceId)
+    .onSnapshot(snap => {
+      const container = document.getElementById('threadsContainer');
+      const threads = [];
+      snap.forEach(doc => threads.push({ id: doc.id, ...doc.data() }));
+
+      if (!threads.length) {
+        container.innerHTML = `<div class="panel pad muted">No conversations in this Extra Space yet. Tap "+ New" to start one with a space alias or code.</div>`;
+        return;
+      }
+
+      container.innerHTML = threads.map(t => `
+        <div class="panel pad row between" style="cursor:pointer" onclick="openChatThread('${t.id}', '${escapeHtml(t.title || 'Space Thread')}')">
+          <div class="row">
+            <span class="avatar">✉</span>
+            <div>
+              <b>${escapeHtml(t.title || 'Space Thread')}</b>
+              <div class="muted">${escapeHtml(t.lastMessage || 'Open conversation')}</div>
+            </div>
+          </div>
+          <span class="muted">→</span>
+        </div>
+      `).join('');
+    });
+}
+
+async function openNewThreadModal() {
+  if (activeSpaceId === 'primary') return;
+  const partnerAlias = prompt('Enter disguised recipient alias or topic:');
+  if (!partnerAlias || !partnerAlias.trim()) return;
+
+  const docRef = await db.collection('extra_space_threads').add({
+    spaceId: activeSpaceId,
+    creatorUid: currentUser.uid,
+    creatorAlias: activeSpaceAlias || 'HiddenMember',
+    title: partnerAlias.trim(),
+    lastMessage: 'Thread started',
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  openChatThread(docRef.id, partnerAlias.trim());
+}
+
+function openChatThread(threadId, title) {
+  activeThreadId = threadId;
+  document.getElementById('chatPartnerTitle').textContent = title;
+  document.getElementById('threadsListView').classList.add('hidden');
+  document.getElementById('activeChatView').classList.remove('hidden');
+
+  if (unsubChatMsgs) unsubChatMsgs();
+  unsubChatMsgs = db.collection('extra_space_threads').doc(threadId).collection('messages')
+    .orderBy('createdAt', 'asc')
+    .onSnapshot(snap => {
+      const box = document.getElementById('chatMessagesBox');
+      if (snap.empty) {
+        box.innerHTML = `<div class="muted" style="text-align:center;padding:16px">No messages yet.</div>`;
+        return;
+      }
+      box.innerHTML = snap.docs.map(doc => {
+        const m = doc.data();
+        const mine = currentUser && m.senderUid === currentUser.uid;
+        return `
+          <div class="chat-bubble ${mine ? 'chat-mine' : 'chat-theirs'}">
+            <div class="muted" style="font-size:10px;margin-bottom:2px">${escapeHtml(m.senderAlias || 'Member')}</div>
+            ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
+            ${m.mediaUrl ? `<img src="${escapeHtml(m.mediaUrl)}" alt="Attachment">` : ''}
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    });
+}
+
+function closeChatThread() {
+  if (unsubChatMsgs) unsubChatMsgs();
+  activeThreadId = null;
+  clearChatImage();
+  document.getElementById('activeChatView').classList.add('hidden');
+  document.getElementById('threadsListView').classList.remove('hidden');
+}
+
+function handleChatImageSelect(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const check = validateImageFile(file);
+  if (!check.valid) {
+    event.target.value = '';
+    return toast(check.error);
+  }
+  selectedChatFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('chatImgPreview').src = e.target.result;
+    document.getElementById('chatImgPreviewWrap').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearChatImage() {
+  selectedChatFile = null;
+  document.getElementById('chatImgInput').value = '';
+  document.getElementById('chatImgPreviewWrap').classList.add('hidden');
+}
+
+async function sendExtraSpaceMessage() {
+  if (activeSpaceId === 'primary' || !activeThreadId || !currentUser) return;
+  const input = document.getElementById('chatMessageInput');
+  const text = input.value.trim();
+  if (!text && !selectedChatFile) return;
+
+  let uploadedMedia = null;
+  try {
+    if (selectedChatFile) {
+      toast('Uploading attachment...');
+      const opt = await compressImageIfNeeded(selectedChatFile);
+      uploadedMedia = await uploadToCloudinary(opt, CLOUDINARY_CONFIG.folders.extraSpaceMessages);
+    }
+
+    const threadRef = db.collection('extra_space_threads').doc(activeThreadId);
+    const msgRef = await threadRef.collection('messages').add({
+      senderUid: currentUser.uid,
+      senderAlias: activeSpaceAlias || 'HiddenMember',
+      text: text,
+      mediaUrl: uploadedMedia ? uploadedMedia.secureUrl : '',
+      mediaPublicId: uploadedMedia ? uploadedMedia.publicId : '',
+      mediaAssetId: uploadedMedia ? uploadedMedia.assetId : '',
+      mediaResourceType: uploadedMedia ? uploadedMedia.resourceType : '',
+      mediaFolder: uploadedMedia ? uploadedMedia.folder : '',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    if (uploadedMedia) {
+      await registerMediaAsset(uploadedMedia, 'extra_space_message', msgRef.id);
+    }
+
+    await threadRef.update({
+      lastMessage: text || '[Photo]',
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    input.value = '';
+    clearChatImage();
+  } catch (e) {
+    if (uploadedMedia) {
+      await queueMediaForCloudinaryDeletion(uploadedMedia, 'extra_space_message', 'abandoned_upload', 'Message send failed');
+    }
+    toast('Message failed: ' + e.message);
+  }
+}
+
+async function deleteActiveThread() {
+  if (!activeThreadId) return;
+  if (!confirm('Delete this conversation and all its messages?')) return;
+
+  const threadRef = db.collection('extra_space_threads').doc(activeThreadId);
+  const msgsSnap = await threadRef.collection('messages').get();
+  const batch = db.batch();
+
+  for (const doc of msgsSnap.docs) {
+    const m = doc.data();
+    if (m.mediaPublicId) {
+      await queueMediaForCloudinaryDeletion({
+        publicId: m.mediaPublicId,
+        assetId: m.mediaAssetId,
+        secureUrl: m.mediaUrl,
+        resourceType: m.mediaResourceType || 'image',
+        folder: m.mediaFolder || CLOUDINARY_CONFIG.folders.extraSpaceMessages
+      }, 'extra_space_message', doc.id, 'thread_deleted');
+    }
+    batch.delete(doc.ref);
+  }
+  await batch.commit();
+  await threadRef.delete();
+  closeChatThread();
+  toast('Conversation deleted');
+}
+
+setMode('public');
+</script>
+</body>
+</html>
