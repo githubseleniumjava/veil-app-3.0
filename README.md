@@ -1,3 +1,5 @@
+3.6 changes are yet to be updated in this readme file
+
 # VEIL v0.3.4 – source update
 
 This package updates the VEIL prototype source. It is not a generated APK.
