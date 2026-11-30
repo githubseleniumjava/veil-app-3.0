@@ -1,6 +1,6 @@
 {
   "name": "veil-social",
-  "version": "0.3.4",
+  "version": "0.5.0",
   "private": true,
   "scripts": {
     "build": "echo Static app ready in www/",

@@ -1,75 +1,100 @@
-# VEIL v0.3.4 – source update
+# VEIL v0.5.0 – Demo update
 
-This package updates the VEIL prototype source. It is not a generated APK.
+This is the VEIL source project for the existing Android/GitHub Actions workflow. It is a source ZIP, not a prebuilt APK.
 
-## Changes in v0.3.4
+## What's included
 
-### Posts and Reels
-- Normal posts have one **Add Media (Photos & Videos)** picker.
-- The picker supports selecting multiple photos and videos together for one normal post.
-- A normal post is stored in the `posts` collection and appears in the normal feed only.
-- A Reel must be created explicitly using **Upload Reel** from the Reels screen.
-- Reels are stored separately in the `reels` collection and appear in the Reels screen only; they do not appear in the normal feed.
-- Reel upload accepts one video up to 5 seconds. The client currently enforces the 5-second and 8 MB limits; this is not server-side transcoding or validation.
-- Photo uploads use `veil_photos_test`; video uploads use `veil_videos_test` through Cloudinary's image/video upload endpoints.
+### Home and feeds
+- The Home header has only two feed tabs: **For You** and **You**.
+- The You feed contains the signed-in user's public posts, with **All**, post-alias and **Without alias** filters.
+- Feed posts render as a continuous, Instagram-style vertical stream rather than separate rounded post cards.
+- Removed the "Recommended for you" section heading. Feed ranking still places Interested posts first, followed creators next, and other eligible posts after them.
+- Reels remain in the dedicated Reels screen and are excluded from For You and You.
 
-### Extra Space
-- Creating an Extra Space requires choosing a profile name and a PIN.
-- The chosen name is stored against that specific Extra Space identity, displayed on its Settings screen above follower/following counts, and used as its post/story identity.
-- The primary space keeps its separate VEIL Identity and post-level alias. Composer/story values are reset when switching spaces.
-- Incorrect PIN attempts remain silent and leave the entrance screen in place. A matching PIN opens its associated Extra Space.
-- Extra Space message search looks up profile names. Selecting any matching profile starts a one-to-one conversation; the user's own profile can also be selected for a self-conversation.
+### Posts and interactions
+- Public and private posts; private posts display the author as Unknown.
+- Primary Space post-level aliases; Secondary Space posts use that space's profile name.
+- One media picker for mixed photo/video posts, plus direct camera capture controls for a photo or video while creating a post.
+- Public posts expire after 30 days. Private posts use the selected expiry.
+- Like, comment, impressions/interactions, share and icon-only Save actions are arranged in one horizontal row below each post.
+- Follow/Following, follower count, Interested and Not interested controls appear beside the post author.
+- Saved Posts are available from Settings.
 
-### Comments and navigation
-- Replies have independent Public/Private visibility, Like and Reply actions.
-- A public reply can be made to a private comment; reply visibility is selected independently from the parent comment.
-- Tapping Settings while already on Settings returns to the previous screen.
-- The universal Extra Space entrance retains visible placeholders and named buttons.
+### Comments and replies
+- The comment composer has Public/Private scope only when commenting from a different identity on another user's post. The post owner commenting from the same space is shown as **Poster**, with the post's scope.
+- A random display name and color are generated once per user per post and saved in `posts/{postId}/comment_identities/{uid}`. Later comments and replies reuse the same identity and the scope selected on that user's first comment on that post.
+- A same-space commenter sees a **You** marker on their own random-name comments. That marker is not shown when the same comment is viewed from another space.
+- A same-account comment made from a different space is not displayed as Poster; it uses that space's comment identity.
+- Public comment names link to the commenter's public-post view; private names are not links. Comment alias and Owner/Public/Private labels are removed from the comment display.
+- Reply composers open inline below the comment/reply instead of using prompt dialogs. The comment sheet can be dismissed by dragging its handle down.
+- Comment likes and the existing private-comment OTM entry points remain present.
 
-## Required Firebase step
+### Secondary Space and Messages
+- Secondary Space creation requires a profile name and PIN.
+- The profile name can later be changed from Secondary Space Settings; the change is synced to the profile directory.
+- Messages are available only from Secondary Space Settings.
+- Search profile names, start one-to-one conversations (including self-chat), send text or image messages, and receive message updates through Firestore listeners.
+- Search results and the search field are cleared when a profile is selected and whenever the Messages screen is reopened.
 
-Before testing, publish the included `firestore.rules` in Firebase Console → Firestore Database → Rules. The rules include access for the separate `reels` collection, Extra Space profile search, Extra Space threads/messages, and reply likes. Review the rules in the Firebase Rules Playground and test with separate accounts before any public deployment.
+### Stories, Reels, settings and cleanup
+- Stories with photo selection and direct camera-photo capture.
+- Reels are created explicitly and appear only in the dedicated Reels screen.
+- Settings includes Saved Posts, Secondary Space, Messages (Secondary Space only), Help, About, Blocked, Privacy & Security and Deleted Media Queue.
+- Expired posts/stories/Reels are removed from Firestore by the app's cleanup flow where permissions allow. Post cleanup also removes comment identity documents, comments, replies and likes.
+- Cloudinary assets are queued for manual deletion. Firestore deletion does **not** permanently delete the corresponding Cloudinary asset; use Settings → Deleted Media Queue and delete the listed public IDs in Cloudinary.
 
-## Cloudinary configuration
+## IMPORTANT: publish the demo Firestore rules
 
-The source expects the existing VEIL Cloudinary cloud name and these unsigned upload presets:
-- `veil_photos_test` for images
-- `veil_videos_test` for videos
+The root `firestore.rules` file is intentionally a simple demo rule set:
 
-The video preset must be an Upload preset. The app uses Cloudinary's `/video/upload` endpoint. Never put the Cloudinary API Secret in this client app or in GitHub. Unsigned presets can be abused; this setup is for testing, not production.
+```firestore
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
+```
 
-## Build on GitHub
+This allows every authenticated test account to read and write every Firestore document. It is deliberately broad to remove the permission-denied failures caused by restrictive/schema-mismatched rules during this demo. **It is not safe for production or real private user data.**
 
-1. Extract the ZIP.
-2. Upload/replace the extracted files in the existing GitHub repository, preserving their paths, including `.github/workflows/build-apk.yml`.
-3. Commit the changes.
-4. Open GitHub Actions and wait for the Android build workflow to finish.
-5. Download the APK from the workflow Artifacts and install it over the existing test app.
+A new APK does not publish Firestore rules. You must separately:
+1. Open Firebase Console for project **`veil-test-d78b4`**.
+2. Open **Firestore Database → Rules**.
+3. Replace the editor contents with the full contents of this ZIP's `firestore.rules` file.
+4. Click **Publish** and wait for confirmation.
+5. Confirm Authentication is enabled and sign in to the app with a test account.
 
-Keep the existing app data while testing Extra Space PINs; the PIN verifiers are stored locally on the device.
+The included `google-services.json` and the web Firebase configuration both point to `veil-test-d78b4`; the Android package is `com.veil.social`.
 
-## Verification and limitations
+If Messages still reports `Missing or insufficient permissions` after publishing these exact rules, the remaining likely causes are that the app is connected to a different Firebase project, the user is not authenticated, or the rules were not published to the Firestore database used by the app. The error cannot be fixed by rebuilding the APK alone because Firestore rules are server-side.
 
-- The inline JavaScript passed `node --check` syntax validation.
-- The ZIP archive integrity was checked after packaging.
-- This environment did not build an APK or run the app on a physical Android device.
-- Firebase rules were updated in this source package but were not deployed or exercised against the live project here.
-- Cloudinary uploads and cross-account messaging were not live-tested.
-- Extra Space PIN verifiers and space IDs remain device-local. This prototype does not yet provide a server-enforced, cross-device Extra Space security boundary. Do not treat it as a secure vault or deploy it publicly without a backend security redesign and independent testing.
-- Cloudinary permanent deletion still requires a trusted server-side operation or manual deletion; deleting a Firestore document does not delete the Cloudinary asset.
+## Build and install
+1. Extract this ZIP.
+2. Replace the files in your existing GitHub repository with the extracted project contents, preserving folder paths, especially `.github/workflows/build-apk.yml`.
+3. Commit and push.
+4. Open GitHub Actions, wait for the Android workflow to finish, and download its APK artifact.
+5. Install the new APK over the existing VEIL test app.
 
-## VEIL v0.4.0 demo consolidation notes
+## Verification status and limitations
+- Inline JavaScript extracted from `www/index.html` passed `node --check` syntax validation in this build session.
+- ZIP integrity and expected project files are checked before delivery.
+- This environment cannot publish rules to your Firebase project or sign in to your accounts. The new rules are included but **not deployed**.
+- Cross-account messaging, self-chat, camera hardware capture, Cloudinary uploads and the complete comment flow have not been live-tested on your Android phone. The code paths are included; please run the test checklist after deployment.
+- The demo rules intentionally remove Firestore access restrictions. Do not use this setup for production.
+- Cloudinary permanent deletion still requires a trusted server-side operation or manual deletion. Never put the Cloudinary API Secret in the app or GitHub repository.
+- Secondary Space PIN verifiers and IDs remain device-local in this prototype; this is not a production security boundary.
 
-This package is based on the v0.3.4 project. It adds the You feed tab, local Saved Posts, 30-day expiry for public posts, Secondary Space naming, a Secondary-only Messages entry, cross-space display of eligible Primary public posts, generic notification wording, input clearing on navigation, and 15-second/10-MB normal-post video validation (Reels remain limited to 5 seconds).
-
-### Firestore demo rules warning
-
-The included `firestore.rules` intentionally contains a final signed-in-user catch-all rule to avoid the previous permission-denied failures during a closed test/demo. **These rules are not secure and must not be used for production or real private user data.** Any authenticated test account can read and write documents. Replace them with properly scoped rules before public testing or launch.
-
-### Expiry and Cloudinary cleanup
-
-The app attempts to remove expired Firestore posts, stories, Reels and known nested comment/reply/like records when a signed-in user opens the app and the expiry sweep runs. Cloudinary assets are recorded in `deleted_media` for manual permanent deletion. Removing a Firestore record does not remove the Cloudinary asset. Open Settings → Deleted Media Queue and manually delete the listed public IDs in Cloudinary Media Library.
-
-### Testing status
-
-JavaScript syntax and ZIP structure are checked for this package. A live Firebase permission test, Android APK build, multi-device messaging test, and Cloudinary permanent-deletion test have not been run from this environment. The project preserves the existing GitHub Actions workflow; run it in your repository to build the APK.
+## Test checklist
+1. Publish `firestore.rules` to `veil-test-d78b4` before opening the new APK.
+2. Sign in; check For You and You are the only Home feed tabs.
+3. Create a public post with an alias and another without an alias; verify the You tab filters both correctly.
+4. Test post photo/video picker and Camera Photo/Camera Video controls. Test Story photo picker and Camera capture.
+5. Like, follow, mark Interested, comment, save, share and open impressions on a post.
+6. On another user's post, choose Public for your first comment. Add another comment and a reply later; confirm the same random name/color and scope persist. Repeat with a second test account and Private scope.
+7. Comment on your own post from the same space (Poster), then switch spaces and check the comment is shown with the stored random name rather than falsely presenting the other space as Poster.
+8. Drag the Comments sheet handle down to close it; reply under a comment and verify the reply field is inline.
+9. Create a Secondary Space with a profile name, change that name in Settings, then open Messages, search a profile and send/receive messages between two signed-in test accounts.
+10. Check Saved Posts and the Deleted Media Queue.
