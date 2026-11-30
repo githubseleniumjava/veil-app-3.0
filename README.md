@@ -1,5 +1,3 @@
-3.6 changes are yet to be updated in this readme file
-
 # VEIL v0.3.4 – source update
 
 This package updates the VEIL prototype source. It is not a generated APK.
@@ -59,3 +57,19 @@ Keep the existing app data while testing Extra Space PINs; the PIN verifiers are
 - Cloudinary uploads and cross-account messaging were not live-tested.
 - Extra Space PIN verifiers and space IDs remain device-local. This prototype does not yet provide a server-enforced, cross-device Extra Space security boundary. Do not treat it as a secure vault or deploy it publicly without a backend security redesign and independent testing.
 - Cloudinary permanent deletion still requires a trusted server-side operation or manual deletion; deleting a Firestore document does not delete the Cloudinary asset.
+
+## VEIL v0.4.0 demo consolidation notes
+
+This package is based on the v0.3.4 project. It adds the You feed tab, local Saved Posts, 30-day expiry for public posts, Secondary Space naming, a Secondary-only Messages entry, cross-space display of eligible Primary public posts, generic notification wording, input clearing on navigation, and 15-second/10-MB normal-post video validation (Reels remain limited to 5 seconds).
+
+### Firestore demo rules warning
+
+The included `firestore.rules` intentionally contains a final signed-in-user catch-all rule to avoid the previous permission-denied failures during a closed test/demo. **These rules are not secure and must not be used for production or real private user data.** Any authenticated test account can read and write documents. Replace them with properly scoped rules before public testing or launch.
+
+### Expiry and Cloudinary cleanup
+
+The app attempts to remove expired Firestore posts, stories, Reels and known nested comment/reply/like records when a signed-in user opens the app and the expiry sweep runs. Cloudinary assets are recorded in `deleted_media` for manual permanent deletion. Removing a Firestore record does not remove the Cloudinary asset. Open Settings → Deleted Media Queue and manually delete the listed public IDs in Cloudinary Media Library.
+
+### Testing status
+
+JavaScript syntax and ZIP structure are checked for this package. A live Firebase permission test, Android APK build, multi-device messaging test, and Cloudinary permanent-deletion test have not been run from this environment. The project preserves the existing GitHub Actions workflow; run it in your repository to build the APK.
