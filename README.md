@@ -1,4 +1,4 @@
-# VEIL v0.5.1 – UI refinement update
+# VEIL v0.5.2 – UI refinement update
 
 This is the VEIL source project for the existing Android/GitHub Actions workflow. It is a source ZIP, not a prebuilt APK.
 
